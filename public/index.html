@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Japanese Vocabulary Trainer</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    background:#121212;
+    color:white;
+    margin:0;
+}
+
+header{
+    background:#1f1f1f;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+}
+
+.container{
+    display:flex;
+    height:90vh;
+}
+
+.sidebar{
+    width:250px;
+    background:#1b1b1b;
+    padding:15px;
+    overflow:auto;
+}
+
+.sidebar button{
+    width:100%;
+    margin-bottom:10px;
+    padding:10px;
+    background:#333;
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+
+.main{
+    flex:1;
+    padding:20px;
+}
+
+.card{
+    background:#1e1e1e;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+input,textarea,select{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    margin-bottom:10px;
+    background:#2a2a2a;
+    border:none;
+    color:white;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    background:#4CAF50;
+    color:white;
+    cursor:pointer;
+}
+
+.game-box{
+    text-align:center;
+}
+
+.word{
+    font-size:32px;
+    margin:20px 0;
+}
+
+.result{
+    margin-top:10px;
+    font-size:18px;
+}
+
+.hidden{
+    display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+Japanese Vocabulary Trainer
+</header>
+
+<div class="container">
+
+<div class="sidebar">
+
+<button onclick="showSection('game')">Game</button>
+<button onclick="showSection('chapter')">Add Chapter</button>
+<button onclick="showSection('word')">Add Word</button>
+<button onclick="showSection('bulk')">Bulk Import</button>
+
+</div>
+
+<div class="main">
+
+<!-- GAME SECTION -->
+
+<div id="game" class="card">
+
+<h2>Play Game</h2>
+
+<select id="chapterSelect"></select>
+<button onclick="startGame()">Start Game</button>
+
+<div class="game-box">
+
+<div class="word" id="jpWord">Press Start</div>
+
+<input id="answer" placeholder="Type English meaning">
+
+<button onclick="checkAnswer()">Check</button>
+
+<div class="result" id="result"></div>
+
+</div>
+
+</div>
+
+
+<!-- ADD CHAPTER -->
+
+<div id="chapter" class="card hidden">
+
+<h2>Add Chapter</h2>
+
+<input id="chapterName" placeholder="Chapter name">
+
+<button onclick="addChapter()">Add Chapter</button>
+
+</div>
+
+
+<!-- ADD WORD -->
+
+<div id="word" class="card hidden">
+
+<h2>Add Word</h2>
+
+<select id="wordChapter"></select>
+
+<input id="jpInput" placeholder="Japanese Word">
+
+<input id="enInput" placeholder="English Meaning">
+
+<button onclick="addWord()">Add Word</button>
+
+</div>
+
+
+<!-- BULK IMPORT -->
+
+<div id="bulk" class="card hidden">
+
+<h2>Bulk Import Words</h2>
+
+<p>Format: japanese,english (one per line)</p>
+
+<select id="bulkChapter"></select>
+
+<textarea id="bulkWords" rows="10" placeholder="さくら,Sakura
+ねこ,Cat
+いぬ,Dog"></textarea>
+
+<button onclick="importWords()">Import</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let chapters = {};
+let words = [];
+let currentWord = {};
+let shuffled = [];
+
+function showSection(id){
+
+document.querySelectorAll(".card").forEach(c=>c.classList.add("hidden"));
+
+document.getElementById(id).classList.remove("hidden");
+
+}
+
+function addChapter(){
+
+let name = document.getElementById("chapterName").value;
+
+if(!name) return;
+
+chapters[name] = [];
+
+updateChapters();
+
+document.getElementById("chapterName").value="";
+
+}
+
+function updateChapters(){
+
+let selects = ["chapterSelect","wordChapter","bulkChapter"];
+
+selects.forEach(id=>{
+
+let s = document.getElementById(id);
+
+s.innerHTML="";
+
+for(let c in chapters){
+
+let op = document.createElement("option");
+
+op.value=c;
+op.text=c;
+
+s.appendChild(op);
+
+}
+
+});
+
+}
+
+function addWord(){
+
+let chapter = document.getElementById("wordChapter").value;
+
+let jp = document.getElementById("jpInput").value;
+let en = document.getElementById("enInput").value;
+
+if(!jp || !en) return;
+
+chapters[chapter].push({jp,en});
+
+document.getElementById("jpInput").value="";
+document.getElementById("enInput").value="";
+
+}
+
+function importWords(){
+
+let chapter = document.getElementById("bulkChapter").value;
+
+let text = document.getElementById("bulkWords").value;
+
+let lines = text.split("\n");
+
+lines.forEach(line=>{
+
+let parts = line.split(",");
+
+if(parts.length==2){
+
+chapters[chapter].push({
+
+jp:parts[0].trim(),
+en:parts[1].trim()
+
+});
+
+}
+
+});
+
+document.getElementById("bulkWords").value="";
+
+alert("Words Imported!");
+
+}
+
+function startGame(){
+
+let chapter = document.getElementById("chapterSelect").value;
+
+words = chapters[chapter];
+
+shuffled = [...words].sort(()=>Math.random()-0.5);
+
+nextWord();
+
+}
+
+function nextWord(){
+
+if(shuffled.length==0){
+
+document.getElementById("jpWord").innerText="Finished!";
+return;
+
+}
+
+currentWord = shuffled.pop();
+
+document.getElementById("jpWord").innerText=currentWord.jp;
+
+document.getElementById("answer").value="";
+
+document.getElementById("result").innerText="";
+
+}
+
+function checkAnswer(){
+
+let ans = document.getElementById("answer").value.trim().toLowerCase();
+
+if(ans === currentWord.en.toLowerCase()){
+
+document.getElementById("result").innerText="Correct!";
+
+}else{
+
+document.getElementById("result").innerText="Wrong! Answer: "+currentWord.en;
+
+}
+
+setTimeout(nextWord,1000);
+
+}
+
+document.getElementById("answer").addEventListener("keypress",function(e){
+
+if(e.key==="Enter"){
+
+checkAnswer();
+
+}
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>⚙ Admin Panel</h1>
+
+<a class="navBtn" href="index.html">🎮 Back To Game</a>
+
+<div class="card">
+
+<h2>Add Chapter</h2>
+
+<input id="newChapter" placeholder="Chapter Name">
+
+<button onclick="addChapter()">Add Chapter</button>
+
+</div>
+
+
+<div class="card">
+
+<h2>Add Vocabulary</h2>
+
+<input id="newJapanese" placeholder="Japanese Word">
+
+<input id="newEnglish" placeholder="English Meaning">
+
+<select id="chapterForWord"></select>
+
+<button onclick="addWord()">Add Word</button>
+
+</div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
